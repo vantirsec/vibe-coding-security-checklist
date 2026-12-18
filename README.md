@@ -113,6 +113,12 @@ curl -s "https://firebasestorage.googleapis.com/v0/b/PROJECT.appspot.com/o"
 
 `Permission denied` is the answer you want. Data means your rules still say `allow read, write: if true`, which is what test mode sets.
 
+### Check from inside your Supabase project
+
+The checks above test from the outside. If you can open your Supabase dashboard, [`supabase-self-check.sql`](supabase-self-check.sql) looks for the same problems from the inside. Paste it into the SQL editor and run it. It only reads your schema and changes nothing. Each row it returns is one problem, with why it matters and the fix: tables with RLS off, policies that say `true`, views and functions that skip RLS, public buckets, storage policies that check only the bucket, and columns like `role` that users can change on their own row.
+
+No rows means none of those were found. It can't see your frontend code, edge functions or auth settings, so run the outside checks too.
+
 ---
 
 ## Accounts
