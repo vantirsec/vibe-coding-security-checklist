@@ -99,7 +99,7 @@ curl -s -X POST "$SB/rest/v1/rpc/get_user_notes" -H "apikey: $KEY" \
 
 Rows back, or an error that complains about a missing argument instead of permissions, means a stranger can call it.
 
-**Fix:** set `security_invoker = true` on views (Postgres 15 and up), and `revoke execute on function ... from public, anon` for functions that shouldn't be public.
+**Fix:** set `security_invoker = true` on views (Postgres 15 and up), and use `auth.uid()` inside functions instead of an id the caller sends. For functions the app doesn't call, `revoke execute on function ... from public, anon, authenticated`. Leaving out `authenticated` keeps them open to anyone with an account.
 
 ### 5. Firebase rules aren't open
 
@@ -155,7 +155,7 @@ curl -s -X PATCH "$SB/rest/v1/profiles?id=eq.$B_ID" -H "apikey: $KEY" -H "Author
 
 If the row comes back with the new value, every user can give themselves admin. Set it back afterwards. Row rules decide which rows someone can edit, not which columns.
 
-**Fix:** `revoke update on public.profiles from authenticated;` then `grant update (display_name, avatar_url) on public.profiles to authenticated;` with only the columns users may edit. Or keep roles and plans in a separate table users can only read.
+**Fix:** `revoke update on public.profiles from anon, authenticated;` then `grant update (display_name, avatar_url) on public.profiles to authenticated;` with only the columns users may edit. Or keep roles and plans in a separate table users can only read.
 
 ---
 

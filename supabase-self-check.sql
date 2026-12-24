@@ -117,7 +117,7 @@ findings(severity, check_name, object, why, fix) as (
   -- 10. Users can update their own row, including columns that give them power
   select 'high', 'User can change a sensitive column', format('%I.%I.%I via "%s"', p.schemaname, p.tablename, col.column_name, p.policyname),
          'Users may update their own row, and nothing stops them changing this column too, for example making themselves an admin.',
-         format('revoke update (%I) on %I.%I from authenticated; or guard it with a trigger.', col.column_name, p.schemaname, p.tablename)
+         format('revoke update on %I.%I from anon, authenticated; then grant update on only the columns users may edit (not %I). Or guard it with a trigger.', p.schemaname, p.tablename, col.column_name)
   from pg_policies p
   join information_schema.columns col on col.table_schema = p.schemaname and col.table_name = p.tablename
   where p.schemaname = 'public' and p.cmd in ('UPDATE','ALL')
